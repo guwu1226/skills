@@ -170,7 +170,403 @@ export default Component   // 5. 导出
 
 ---
 
-## 五、目录结构
+## 五、前端开发规范
+
+### 5.1 HTML 规范
+
+**文档结构**：
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>页面标题</title>
+</head>
+<body>
+  <!-- 语义化标签 -->
+  <header></header>
+  <nav></nav>
+  <main>
+    <article></article>
+    <aside></aside>
+  </main>
+  <footer></footer>
+</body>
+</html>
+```
+
+**规范要点**：
+- 使用语义化标签（`header`, `nav`, `main`, `article`, `section`, `aside`, `footer`）
+- 属性使用双引号
+- Boolean 属性不赋值：`<input disabled>`
+- 图片必须加 `alt` 属性
+- 表单元素关联 `label`
+
+---
+
+### 5.2 CSS 规范
+
+**BEM 命名规范**：
+```css
+/* Block（块） */
+.card { }
+
+/* Element（元素） */
+.card__header { }
+.card__body { }
+.card__footer { }
+
+/* Modifier（修饰符） */
+.card--featured { }
+.card__button--primary { }
+```
+
+**CSS 组织顺序**：
+```css
+.component {
+  /* 1. 布局定位 */
+  position: absolute;
+  display: flex;
+
+  /* 2. 盒模型 */
+  width: 100px;
+  padding: 10px;
+  margin: 10px;
+
+  /* 3. 视觉样式 */
+  background: #fff;
+  border: 1px solid #ddd;
+  color: #333;
+
+  /* 4. 文字排版 */
+  font-size: 14px;
+  line-height: 1.5;
+
+  /* 5. 动画过渡 */
+  transition: all 0.3s;
+
+  /* 6. 其他 */
+  cursor: pointer;
+}
+```
+
+**规范要点**：
+- 类名使用小写 + 连字符
+- 避免使用 `!important`
+- 颜色使用十六进制或 CSS 变量
+- 使用 CSS 变量管理主题色
+```css
+:root {
+  --primary-color: #1890ff;
+  --text-color: #333;
+  --border-radius: 4px;
+}
+```
+
+---
+
+### 5.3 JavaScript/TypeScript 规范
+
+**变量声明**：
+```typescript
+// 优先使用 const
+const MAX_COUNT = 100;
+
+// 需要重新赋值时使用 let
+let currentIndex = 0;
+
+// 禁止使用 var
+```
+
+**函数规范**：
+```typescript
+// ✅ 推荐：箭头函数
+const getUserById = (id: string): User => { };
+
+// ✅ 推荐：默认参数
+const greet = (name: string = 'Guest'): string => `Hello, ${name}`;
+
+// ✅ 推荐：解构赋值
+const { name, age } = user;
+```
+
+**异步处理**：
+```typescript
+// ✅ 推荐：async/await
+const fetchData = async () => {
+  try {
+    const response = await api.get('/users');
+    return response.data;
+  } catch (error) {
+    console.error(error);
+    throw error;
+  }
+};
+
+// ❌ 避免：回调地狱
+```
+
+**模块导入**：
+```typescript
+// ✅ 推荐：按需导入
+import { useState, useEffect } from 'react';
+import type { User } from './types';
+
+// ❌ 避免：默认导入整个库
+import * as _ from 'lodash';
+```
+
+---
+
+### 5.4 React 组件规范
+
+**组件结构**：
+```tsx
+// 1. 导入
+import React, { useState, useEffect, useCallback } from 'react';
+import type { ChangeEvent } from 'react';
+
+// 2. 类型定义
+interface UserCardProps {
+  user: User;
+  onUpdate?: (user: User) => void;
+}
+
+// 3. 组件定义
+const UserCard: React.FC<UserCardProps> = ({ user, onUpdate }) => {
+  // 3.1 State
+  const [isEditing, setIsEditing] = useState(false);
+
+  // 3.2 Hooks
+  useEffect(() => {
+    // 副作用逻辑
+  }, []);
+
+  // 3.3 回调函数
+  const handleEdit = useCallback(() => {
+    setIsEditing(true);
+  }, []);
+
+  // 3.4 事件处理
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
+    // 处理逻辑
+  };
+
+  // 3.5 渲染
+  return (
+    <div className="user-card">
+      {/* JSX */}
+    </div>
+  );
+};
+
+// 4. 导出
+export default UserCard;
+```
+
+**Hooks 使用规范**：
+```tsx
+// ✅ 组件顶层调用
+const [state, setState] = useState(initialValue);
+
+// ✅ 依赖数组完整
+useEffect(() => {
+  fetchData(id);
+}, [id]);
+
+// ✅ useCallback 缓存函数
+const handleClick = useCallback(() => {
+  doSomething(dep);
+}, [dep]);
+
+// ❌ 条件中调用 Hooks
+if (condition) {
+  const [state] = useState(); // 错误！
+}
+```
+
+**条件渲染**：
+```tsx
+// ✅ 推荐：短路运算
+{isLoading && <Spinner />}
+{user && <UserProfile user={user} />}
+
+// ✅ 推荐：三元表达式
+{isLoggedIn ? <Dashboard /> : <Login />}
+
+// ✅ 推荐：枚举映射
+const statusMap = {
+  loading: <Spinner />,
+  success: <Content />,
+  error: <ErrorMessage />,
+};
+```
+
+**列表渲染**：
+```tsx
+// ✅ 使用唯一且稳定的 key
+{items.map((item) => (
+  <Item key={item.id} data={item} />
+))}
+
+// ❌ 避免使用 index 作为 key
+{items.map((item, index) => (
+  <Item key={index} data={item} /> // 不推荐
+))}
+```
+
+---
+
+### 5.5 Vue 组件规范
+
+**组件结构**：
+```vue
+<template>
+  <!-- 模板内容 -->
+  <div class="user-card">
+    <span>{{ userName }}</span>
+  </div>
+</template>
+
+<script setup lang="ts">
+// 1. 导入
+import { ref, computed, onMounted } from 'vue';
+import type { PropType } from 'vue';
+
+// 2. Props 定义
+const props = defineProps({
+  user: {
+    type: Object as PropType<User>,
+    required: true,
+  },
+});
+
+// 3. Emits 定义
+const emit = defineEmits<{
+  (e: 'update', user: User): void;
+}>();
+
+// 4. 响应式数据
+const isEditing = ref(false);
+
+// 5. 计算属性
+const userName = computed(() => props.user.name);
+
+// 6. 方法
+const handleEdit = () => {
+  isEditing.value = true;
+};
+
+// 7. 生命周期
+onMounted(() => {
+  // 初始化逻辑
+});
+</script>
+
+<style scoped>
+.user-card {
+  /* 样式 */
+}
+</style>
+```
+
+**Props 规范**：
+```typescript
+// ✅ 推荐：类型 + 默认值
+defineProps({
+  title: {
+    type: String,
+    required: true,
+  },
+  size: {
+    type: String as PropType<'small' | 'medium' | 'large'>,
+    default: 'medium',
+  },
+});
+```
+
+---
+
+### 5.6 组件设计原则
+
+**单一职责原则**：
+```tsx
+// ✅ 推荐：职责单一
+const UserAvatar = ({ src, alt }) => <img src={src} alt={alt} />;
+const UserName = ({ name }) => <span>{name}</span>;
+const UserCard = ({ user }) => (
+  <div>
+    <UserAvatar src={user.avatar} alt={user.name} />
+    <UserName name={user.name} />
+  </div>
+);
+
+// ❌ 避免：职责混杂
+const UserCard = ({ user }) => {
+  // 包含头像、名称、权限、操作等多重职责
+};
+```
+
+**组件分类**：
+| 类型 | 说明 | 示例 |
+|------|------|------|
+| 基础组件 | UI 原子组件 | Button, Input, Icon |
+| 复合组件 | 基础组件组合 | Form, Table, Modal |
+| 业务组件 | 包含业务逻辑 | UserCard, OrderList |
+| 页面组件 | 完整页面 | HomePage, UserPage |
+
+**组件质量检验**：
+- [ ] 能否不修改代码直接复用到其他项目？
+- [ ] 其他人能否仅看文档就正确使用？
+- [ ] 修改内部逻辑是否不影响外部使用？
+- [ ] Props/API 是否清晰明确？
+
+---
+
+### 5.7 性能优化规范
+
+**React 优化**：
+```tsx
+// 使用 React.memo 避免不必要的渲染
+const MemoComponent = React.memo(Component);
+
+// 使用 useMemo 缓存计算结果
+const sortedList = useMemo(() => {
+  return list.sort((a, b) => a.name.localeCompare(b.name));
+}, [list]);
+
+// 使用 useCallback 缓存回调
+const handleClick = useCallback((id) => {
+  onSelect(id);
+}, [onSelect]);
+
+// 虚拟列表处理大数据
+import { FixedSizeList } from 'react-window';
+```
+
+**Vue 优化**：
+```vue
+<script setup>
+// 使用 computed 缓存计算
+const filteredList = computed(() =>
+  list.value.filter(item => item.active)
+);
+
+// 使用 shallowRef 减少响应式开销
+const bigData = shallowRef(largeArray);
+
+// v-once 静态内容
+</script>
+
+<template>
+  <div v-once>{{ staticContent }}</div>
+</template>
+```
+
+---
+
+## 六、目录结构
 
 ```
 CC-Projects/
@@ -197,7 +593,7 @@ CC-Projects/
 
 ---
 
-## 六、技术偏好
+## 七、技术偏好
 
 - **语言**：TypeScript > JavaScript
 - **包管理器**：pnpm > yarn > npm
@@ -207,7 +603,7 @@ CC-Projects/
 
 ---
 
-## 七、依赖管理
+## 八、依赖管理
 
 - **所有依赖必须在当前项目文件夹内安装**
 - Python 项目使用虚拟环境（venv）
@@ -221,6 +617,9 @@ CC-Projects/
 - [Conventional Commits](https://www.conventionalcommits.org/)
 - [软件开发最佳实践](https://www.cnblogs.com/liuyajun2022/articles/17473208.html)
 - [Git 工作流最佳实践](https://www.atlassian.com/git/tutorials/comparing-workflows)
+- [前端研发规范](https://blog.csdn.net/weixin_45266979/article/details/135483383)
+- [React 组件设计最佳实践](https://blog.csdn.net/gitblog_00205/article/details/152773195)
+- [HTML+CSS布局规范](https://www.w3cschool.cn/article/7445963.html)
 
 ---
 
