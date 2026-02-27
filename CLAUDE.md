@@ -27,6 +27,12 @@ CC-Projects/
 - 包管理器：pnpm > yarn > npm
 - 测试框架：Vitest / Jest
 
+### 依赖管理
+- **所有依赖必须在当前项目文件夹内安装**
+- Python 项目使用虚拟环境（venv）
+- Node.js 项目使用 node_modules 本地安装
+- 禁止全局安装依赖
+
 ---
 
 > 此文件为 Claude Code 提供持久的项目指导规则
