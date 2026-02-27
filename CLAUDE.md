@@ -566,7 +566,366 @@ const bigData = shallowRef(largeArray);
 
 ---
 
-## 六、目录结构
+## 六、UI 美化规范
+
+### 6.1 色彩规范
+
+**三色原则**：
+```
+主色（60%）+ 辅助色（30%）+ 强调色（10%）
+```
+
+**色彩系统定义**：
+```css
+:root {
+  /* 主色 - 品牌色 */
+  --primary-50: #e6f4ff;
+  --primary-100: #bae0ff;
+  --primary-500: #1890ff;  /* 主色调 */
+  --primary-700: #0958d9;
+
+  /* 辅助色 - 功能色 */
+  --success: #52c41a;
+  --warning: #faad14;
+  --error: #ff4d4f;
+  --info: #1890ff;
+
+  /* 中性色 - 文字/边框/背景 */
+  --text-primary: rgba(0, 0, 0, 0.88);
+  --text-secondary: rgba(0, 0, 0, 0.65);
+  --text-disabled: rgba(0, 0, 0, 0.25);
+  --border: #d9d9d9;
+  --background: #f5f5f5;
+}
+```
+
+**色彩使用规范**：
+| 用途 | 色彩 | 说明 |
+|------|------|------|
+| 主要按钮 | primary-500 | 核心操作，最多1个 |
+| 次要按钮 | default | 次级操作 |
+| 危险操作 | error | 删除、警告等 |
+| 成功状态 | success | 完成提示 |
+| 禁用状态 | disabled | 不可操作 |
+
+**对比度要求**：
+- 正文文字与背景对比度 ≥ 4.5:1
+- 大标题与背景对比度 ≥ 3:1
+- 使用工具：[WebAIM Contrast Checker](https://webaim.org/resources/contrastchecker/)
+
+---
+
+### 6.2 间距与布局
+
+**8px 网格系统**：
+```css
+:root {
+  --spacing-xs: 4px;   /* 极小间距 */
+  --spacing-sm: 8px;   /* 小间距 */
+  --spacing-md: 16px;  /* 中等间距 */
+  --spacing-lg: 24px;  /* 大间距 */
+  --spacing-xl: 32px;  /* 超大间距 */
+  --spacing-2xl: 48px; /* 巨大间距 */
+}
+```
+
+**常用间距场景**：
+| 场景 | 间距 | 示例 |
+|------|------|------|
+| 图标与文字 | 4-8px | `gap: 8px` |
+| 表单字段之间 | 16-24px | `margin-bottom: 16px` |
+| 卡片内边距 | 16-24px | `padding: 20px` |
+| 模块之间 | 24-32px | `margin-bottom: 32px` |
+| 页面边距 | 24-48px | `padding: 24px` |
+
+**布局原则**：
+- **对齐**：左对齐为主，居中对齐用于强调
+- **留白**：适当留白提升可读性
+- **视觉层级**：通过间距区分内容层级
+
+---
+
+### 6.3 字体规范
+
+**字体系统**：
+```css
+:root {
+  /* 字体族 */
+  --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, 'Noto Sans SC', sans-serif;
+  --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+
+  /* 字号 */
+  --font-size-xs: 12px;
+  --font-size-sm: 14px;
+  --font-size-base: 16px;
+  --font-size-lg: 18px;
+  --font-size-xl: 20px;
+  --font-size-2xl: 24px;
+  --font-size-3xl: 30px;
+
+  /* 行高 */
+  --line-height-tight: 1.25;
+  --line-height-base: 1.5;
+  --line-height-loose: 1.75;
+
+  /* 字重 */
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+}
+```
+
+**字号使用场景**：
+| 元素 | 字号 | 字重 |
+|------|------|------|
+| 页面大标题 | 24-30px | Bold (700) |
+| 模块标题 | 18-20px | Semibold (600) |
+| 正文内容 | 14-16px | Normal (400) |
+| 辅助说明 | 12px | Normal (400) |
+| 按钮文字 | 14px | Medium (500) |
+
+---
+
+### 6.4 阴影与圆角
+
+**阴影层级**：
+```css
+:root {
+  /* 卡片阴影 */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+  --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.15);
+
+  /* 弹窗阴影 */
+  --shadow-popup: 0 6px 16px 0 rgba(0, 0, 0, 0.08),
+                  0 3px 6px -4px rgba(0, 0, 0, 0.12),
+                  0 9px 28px 8px rgba(0, 0, 0, 0.05);
+}
+```
+
+**圆角规范**：
+```css
+:root {
+  --radius-sm: 4px;   /* 小圆角：标签、徽章 */
+  --radius-md: 8px;   /* 中圆角：按钮、输入框 */
+  --radius-lg: 12px;  /* 大圆角：卡片 */
+  --radius-xl: 16px;  /* 超大圆角：模态框 */
+  --radius-full: 9999px; /* 圆形：头像 */
+}
+```
+
+---
+
+### 6.5 动画与交互
+
+**动画时长**：
+```css
+:root {
+  --duration-fast: 150ms;   /* 快速：hover效果 */
+  --duration-base: 300ms;   /* 基础：展开收起 */
+  --duration-slow: 500ms;   /* 缓慢：页面过渡 */
+}
+```
+
+**缓动函数**：
+```css
+:root {
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+```
+
+**常用动画效果**：
+```css
+/* 淡入淡出 */
+.fade-enter { opacity: 0; }
+.fade-enter-active { opacity: 1; transition: opacity var(--duration-base); }
+
+/* 滑入滑出 */
+.slide-up-enter {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+/* 按钮悬停 */
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  transition: all var(--duration-fast);
+}
+
+/* 点击反馈 */
+.btn:active {
+  transform: scale(0.98);
+}
+
+/* 加载动画 */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+.spinner {
+  animation: spin 1s linear infinite;
+}
+```
+
+**交互动画原则**：
+- ✅ 动画时长控制在 150-500ms
+- ✅ 使用 `transform` 和 `opacity`（GPU加速）
+- ✅ 提供有意义的视觉反馈
+- ❌ 避免过度动画影响性能
+- ❌ 避免动画打断用户操作
+
+---
+
+### 6.6 响应式设计
+
+**断点定义**：
+```css
+:root {
+  --breakpoint-xs: 480px;   /* 手机 */
+  --breakpoint-sm: 576px;   /* 大手机 */
+  --breakpoint-md: 768px;   /* 平板 */
+  --breakpoint-lg: 992px;   /* 小桌面 */
+  --breakpoint-xl: 1200px;  /* 桌面 */
+  --breakpoint-2xl: 1600px; /* 大桌面 */
+}
+```
+
+**响应式规范**：
+```css
+/* 移动优先 */
+.container {
+  padding: 16px;
+}
+
+@media (min-width: 768px) {
+  .container {
+    padding: 24px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .container {
+    padding: 32px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+}
+```
+
+**适配要点**：
+| 设备 | 布局 | 间距 |
+|------|------|------|
+| 手机 (<768px) | 单列 | 紧凑 |
+| 平板 (768-992px) | 双列 | 适中 |
+| 桌面 (>992px) | 多列 | 宽松 |
+
+---
+
+### 6.7 暗色模式
+
+**暗色模式色彩**：
+```css
+:root {
+  --bg-primary: #ffffff;
+  --bg-secondary: #f5f5f5;
+  --text-primary: rgba(0, 0, 0, 0.88);
+}
+
+[data-theme='dark'] {
+  --bg-primary: #141414;
+  --bg-secondary: #1f1f1f;
+  --text-primary: rgba(255, 255, 255, 0.85);
+  --border: #424242;
+}
+```
+
+**暗色模式切换**：
+```typescript
+// 检测系统偏好
+const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+// 切换主题
+const toggleTheme = (isDark: boolean) => {
+  document.documentElement.setAttribute(
+    'data-theme',
+    isDark ? 'dark' : 'light'
+  );
+};
+```
+
+---
+
+### 6.8 常用 UI 组件样式
+
+**按钮**：
+```css
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--duration-fast);
+}
+
+.btn-primary {
+  background: var(--primary-500);
+  color: #fff;
+  border: none;
+}
+
+.btn-primary:hover {
+  background: var(--primary-700);
+}
+```
+
+**卡片**：
+```css
+.card {
+  background: var(--bg-primary);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 20px;
+  border: 1px solid var(--border);
+  transition: box-shadow var(--duration-fast);
+}
+
+.card:hover {
+  box-shadow: var(--shadow-md);
+}
+```
+
+**输入框**：
+```css
+.input {
+  width: 100%;
+  padding: 8px 12px;
+  font-size: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  transition: border-color var(--duration-fast);
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--primary-500);
+  box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+}
+```
+
+---
+
+## 七、目录结构
 
 ```
 CC-Projects/
@@ -593,7 +952,7 @@ CC-Projects/
 
 ---
 
-## 七、技术偏好
+## 八、技术偏好
 
 - **语言**：TypeScript > JavaScript
 - **包管理器**：pnpm > yarn > npm
@@ -603,7 +962,7 @@ CC-Projects/
 
 ---
 
-## 八、依赖管理
+## 九、依赖管理
 
 - **所有依赖必须在当前项目文件夹内安装**
 - Python 项目使用虚拟环境（venv）
@@ -620,6 +979,9 @@ CC-Projects/
 - [前端研发规范](https://blog.csdn.net/weixin_45266979/article/details/135483383)
 - [React 组件设计最佳实践](https://blog.csdn.net/gitblog_00205/article/details/152773195)
 - [HTML+CSS布局规范](https://www.w3cschool.cn/article/7445963.html)
+- [UI设计色彩搭配原则](https://blog.csdn.net/2401_82617164/article/details/146471095)
+- [CSS动画技巧](https://blog.csdn.net/ByteVein/article/details/153415395)
+- [UI动画设计技巧](https://blog.csdn.net/uisms/article/details/151862036)
 
 ---
 
