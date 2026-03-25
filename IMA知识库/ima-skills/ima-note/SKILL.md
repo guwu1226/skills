@@ -75,6 +75,7 @@ ima_api() {
 | 新建一篇笔记 | `import_doc` | `content` + `content_format`(必填，固定`1`) + 可选 `folder_id`。**⚠️ 必须先做 UTF-8 校验** |
 | 往已有笔记追加内容 | `append_doc` | `doc_id` + `content` + `content_format`(必填，固定`1`)。**⚠️ 必须先做 UTF-8 校验** |
 | 从网页保存笔记（含图片） | 图片处理流程 | 见「🖼️ 从网页保存笔记的图片处理」章节 |
+| 从 Word 文档创建笔记 | docx 转换流程 | 见「📄 从 Word 文档创建笔记」章节 |
 | 删除笔记 | ❌ API 不支持 | 需用户在 IMA 客户端手动删除 |
 
 ## 常用工作流
@@ -487,6 +488,230 @@ if __name__ == "__main__":
     # 4. 发送到 IMA
     result = send_to_ima(content, os.environ["IMA_OPENAPI_CLIENTID"], os.environ["IMA_OPENAPI_APIKEY"])
     print(f"Result: {result}")
+```
+
+---
+
+## 📄 从 Word 文档创建笔记（已验证）
+
+> **需求**：将本地 Word 文档（.docx）内容发送到 IMA 笔记
+>
+> **方案**：Python python-docx 读取 → 转换 Markdown → 发送 IMA
+
+### 前置条件
+
+```bash
+# 安装 python-docx（仅需一次）
+pip install python-docx
+```
+
+### 完整流程
+
+```
+┌─────────────┐    ┌─────────────┐    ┌─────────────┐    ┌─────────────┐
+│  python-docx │ → │  提取段落   │ → │  格式转换   │ → │  发送 IMA   │
+│  读取 .docx  │    │  内容      │    │  Markdown  │    │  笔记 API   │
+└─────────────┘    └─────────────┘    └─────────────┘    └─────────────┘
+```
+
+### 步骤 1：读取 Word 文档
+
+```python
+import sys
+sys.stdout.reconfigure(encoding='utf-8')  # Windows 必需
+from docx import Document
+
+doc = Document('文档路径.docx')
+
+# 提取所有段落（保留原文，不做删减）
+paragraphs = []
+for para in doc.paragraphs:
+    text = para.text.strip().replace('\xa0', ' ')  # 替换不间断空格
+    if text:
+        paragraphs.append(text)
+
+print(f'共 {len(paragraphs)} 个段落')
+```
+
+### 步骤 2：转换为 Markdown
+
+**基本原则**：
+- 不删减原文内容
+- 只做格式编辑（标题、列表、表格等）
+- 保留原文结构
+
+```python
+def docx_to_markdown(paragraphs):
+    """将 Word 段落列表转换为 Markdown"""
+    md_lines = []
+
+    for para in paragraphs:
+        # 识别标题（一、二、三... 或 1. 2. 3.）
+        if para.startswith(('一、', '二、', '三、', '四、', '五、', '六、', '七、', '八、')):
+            md_lines.append(f'\n## {para}\n')
+        elif para.startswith(('1.', '2.', '3.', '4.', '5.', '6.', '7.', '8.', '9.')):
+            md_lines.append(f'\n{para}')
+        # 识别小标题（**加粗** 或 以：结尾的短句）
+        elif para.startswith('**') and para.endswith('**'):
+            md_lines.append(f'\n### {para[2:-2]}\n')
+        elif len(para) < 20 and para.endswith('：'):
+            md_lines.append(f'\n**{para}**\n')
+        else:
+            md_lines.append(para)
+
+    return '\n'.join(md_lines)
+
+content = docx_to_markdown(paragraphs)
+```
+
+### 步骤 3：发送到 IMA
+
+```bash
+# 1. 生成 JSON 请求体
+python -c "
+import json
+content = '''# 文档标题
+
+转换后的 Markdown 内容...
+'''
+body = {'content_format': 1, 'content': content}
+with open('note.json', 'w', encoding='utf-8') as f:
+    json.dump(body, f, ensure_ascii=False)
+"
+
+# 2. 发送请求
+curl -s -X POST "https://ima.qq.com/openapi/note/v1/import_doc" \
+  -H "ima-openapi-clientid: $IMA_OPENAPI_CLIENTID" \
+  -H "ima-openapi-apikey: $IMA_OPENAPI_APIKEY" \
+  -H "Content-Type: application/json" \
+  --data-binary @note.json
+```
+
+### 一键脚本
+
+```python
+#!/usr/bin/env python3
+"""Word 文档转 IMA 笔记"""
+import sys
+import json
+import subprocess
+
+sys.stdout.reconfigure(encoding='utf-8')
+
+def read_docx(filepath):
+    """读取 Word 文档"""
+    from docx import Document
+    doc = Document(filepath)
+    paragraphs = []
+    for para in doc.paragraphs:
+        text = para.text.strip().replace('\xa0', ' ')
+        if text:
+            paragraphs.append(text)
+    return paragraphs
+
+def to_markdown(paragraphs, title=None):
+    """转换为 Markdown"""
+    lines = []
+    if title:
+        lines.append(f'# {title}\n')
+
+    for para in paragraphs:
+        # 中文数字标题
+        if para.startswith(('一、', '二、', '三、', '四、', '五、', '六、', '七、', '八、')):
+            lines.append(f'\n## {para}\n')
+        # 数字列表
+        elif para.startswith(('1.', '2.', '3.', '4.', '5.', '6.', '7.', '8.', '9.')):
+            lines.append(f'\n{para}')
+        # 加粗小标题
+        elif para.startswith('**') and para.endswith('**'):
+            lines.append(f'\n### {para[2:-2]}\n')
+        else:
+            lines.append(para)
+
+    return '\n'.join(lines)
+
+def send_to_ima(content, client_id, api_key):
+    """发送到 IMA"""
+    body = {'content_format': 1, 'content': content}
+    with open('note.json', 'w', encoding='utf-8') as f:
+        json.dump(body, f, ensure_ascii=False)
+
+    cmd = [
+        'curl', '-s', '-X', 'POST',
+        'https://ima.qq.com/openapi/note/v1/import_doc',
+        '-H', f'ima-openapi-clientid: {client_id}',
+        '-H', f'ima-openapi-apikey: {api_key}',
+        '-H', 'Content-Type: application/json',
+        '--data-binary', '@note.json'
+    ]
+    result = subprocess.run(cmd, capture_output=True, text=True)
+    return result.stdout
+
+if __name__ == '__main__':
+    if len(sys.argv) < 2:
+        print('用法: python word_to_ima.py 文档.docx [标题]')
+        sys.exit(1)
+
+    filepath = sys.argv[1]
+    title = sys.argv[2] if len(sys.argv) > 2 else None
+
+    paragraphs = read_docx(filepath)
+    content = to_markdown(paragraphs, title)
+
+    print(f'读取 {len(paragraphs)} 个段落，{len(content)} 字符')
+
+    import os
+    result = send_to_ima(
+        content,
+        os.environ['IMA_OPENAPI_CLIENTID'],
+        os.environ['IMA_OPENAPI_APIKEY']
+    )
+    print(f'发送结果: {result}')
+```
+
+### 验证结果
+
+成功返回：`{"doc_id":"7442547160911986"}`
+
+### 注意事项
+
+| 问题 | 解决方案 |
+|------|---------|
+| Windows 编码错误 | 添加 `sys.stdout.reconfigure(encoding='utf-8')` |
+| `\xa0` 乱码 | 替换为普通空格 `.replace('\xa0', ' ')` |
+| python-docx 未安装 | `pip install python-docx` |
+| 内容过长 | 大文件使用 `--data-binary @file` 发送 |
+| Word 表格/图片 | python-docx 支持，需额外处理（见下方） |
+
+### 进阶：处理 Word 表格
+
+```python
+def extract_tables(doc):
+    """提取 Word 表格"""
+    tables_data = []
+    for table in doc.tables:
+        rows = []
+        for row in table.rows:
+            cells = [cell.text.strip() for cell in row.cells]
+            rows.append(cells)
+        tables_data.append(rows)
+    return tables_data
+
+def table_to_markdown(table_data):
+    """表格转 Markdown"""
+    if not table_data:
+        return ''
+
+    lines = []
+    # 表头
+    lines.append('| ' + ' | '.join(table_data[0]) + ' |')
+    # 分隔线
+    lines.append('| ' + ' | '.join(['---'] * len(table_data[0])) + ' |')
+    # 数据行
+    for row in table_data[1:]:
+        lines.append('| ' + ' | '.join(row) + ' |')
+
+    return '\n'.join(lines)
 ```
 
 ---
