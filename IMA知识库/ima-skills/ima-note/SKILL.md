@@ -70,7 +70,7 @@ ima_api() {
 |---------|---------|---------|
 | 搜索/查找笔记 | `search_note_book` | `query_info`（QueryInfo 对象） |
 | 查看笔记本列表 | `list_note_folder_by_cursor` | `cursor`(必填，首页传`"0"`) + `limit`(必填) |
-| 浏览某笔记本里的笔记,当用户表述"最新"、"最近"之类的通用限定，没有指明笔记本时，都应该直接在全部笔记里去拉 | `list_note_by_folder_id` | `folder_id`(选填,空为全部笔记本) + `cursor`(必填，首次传`""`) + `limit`(必填) |
+| 浏览笔记本里的笔记（"最新"/"最近"等通用限定时拉全部） | `list_note_by_folder_id` | `folder_id`(选填,空为全部笔记本) + `cursor`(必填，首次传`""`) + `limit`(必填) |
 | 读取笔记正文 | `get_doc_content` | `doc_id` + `target_content_format`(必填，推荐`0`纯文本) |
 | 新建一篇笔记 | `import_doc` | `content` + `content_format`(必填，固定`1`) + 可选 `folder_id`。**⚠️ 必须先做 UTF-8 校验** |
 | 往已有笔记追加内容 | `append_doc` | `doc_id` + `content` + `content_format`(必填，固定`1`)。**⚠️ 必须先做 UTF-8 校验** |
@@ -645,6 +645,12 @@ def send_to_ima(content, client_id, api_key):
         '--data-binary', '@note.json'
     ]
     result = subprocess.run(cmd, capture_output=True, text=True)
+
+    # 清理临时文件
+    import os
+    if os.path.exists('note.json'):
+        os.remove('note.json')
+
     return result.stdout
 
 if __name__ == '__main__':
