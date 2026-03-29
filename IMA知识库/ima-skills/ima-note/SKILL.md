@@ -165,6 +165,7 @@ ima_api "search_note_book" '{"search_type": 1, "query_info": {"content": "项目
 - 时间字段是 Unix 毫秒时间戳，展示时转为可读格式
 - 返回数据为嵌套结构：搜索结果取 `docs[].doc.basic_info.docid`，笔记本取 `note_book_folders[].folder.basic_info.folder_id`，笔记列表取 `note_book_list[].basic_info.basic_info.docid`，注意按层级解析
 - **UTF-8 编码**：见下方「⚠️ UTF-8 编码强制要求」章节。
+- **图文混排规则**：保存网页/文章内容时，图片必须嵌入到对应的文字段落中，禁止将所有图片集中堆放在文末或单独成章。每张图片应紧跟在描述该图片的文字之后，用 Markdown `![说明](url)` 语法插入，保持原文的图文阅读节奏。
 
 ## ⚠️ UTF-8 编码强制要求（CRITICAL）
 
